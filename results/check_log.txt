@@ -1,4 +1,4 @@
-=== python -B test.py --check ===
+=== FINAL DIRECTORY: python -B test.py --check ===
 PASS: image/text embeddings agree with teacher FP32 reference
 PASS: symmetric CLIP loss = 1.2921942248535493e-05
 T2I-01 PASS For Naomi Watts, Art Is Like a Tattoo. She Explains How.

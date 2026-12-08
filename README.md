@@ -32,6 +32,18 @@ Passed 10/10 curated examples; 10 candidates; this is not dataset accuracy.
 Full transcript: [`results/check_log.txt`](results/check_log.txt). Machine-readable numbers:
 [`results/metrics.json`](results/metrics.json).
 
+## Compliance with the submission requirements
+
+| Course requirement | Where it is satisfied |
+| --- | --- |
+| Report **less than 5 pages**, excluding covers | `REPORT.pdf` = 1 cover + **4** body pages (A4) |
+| A **beautiful illustration** | `figures/pipeline.png`, used on the cover and as Figure 1; plus two measured-result figures |
+| **Highlight your code results** | Green result boxes on body pages 1 and 3, the metrics table, and Figure 3 |
+| A **Readme file** to reproduce the results | this `README.md`, section 3 (five commands) |
+| **Sufficient annotations and comments** | every one of the 45 filled steps carries a shape/dimension comment; `REPORT.tex` section 2 explains each decision |
+| **GitHub link in the report** | cover and conclusion of `REPORT.pdf`; source `REPORT.tex` also builds on Overleaf |
+| Suggestion: Write with Overleaf | `REPORT.tex` is the LaTeX source; `figures/` are self-contained PNGs |
+
 ---
 
 ## 1. What was changed
@@ -76,11 +88,10 @@ cd numpy-clip-multimodal-retrieval
 # 2) dependencies
 python -m pip install -r requirements.txt
 
-# 3) copy the course-provided weights next to test.py (one file, byte-identical)
-#    Windows example:
-copy  "..\project4-multimodal-student\openclip.npz"  ".\openclip.npz"
-#    Linux / macOS example:
-#    cp /path/to/project4-multimodal-student/openclip.npz .
+# 3) copy the course-provided weights next to test.py (one file, byte-identical),
+#    from wherever you unpacked the course zip:
+#    Windows:     copy "C:\path\to\project4-multimodal-student\openclip.npz" ".\openclip.npz"
+#    macOS/Linux: cp /path/to/project4-multimodal-student/openclip.npz .
 
 # 4) the graded numerical check
 python -B test.py --check
