@@ -1,0 +1,10 @@
+# 613 MB > GitHub's 100 MB single-file limit. Copy it from the course package
+# (see README.md step 3). Its SHA-256 is recorded in CHECKS.json.
+openclip.npz
+
+# Python / editor / OS noise
+__pycache__/
+*.py[cod]
+.venv/
+.DS_Store
+Thumbs.db

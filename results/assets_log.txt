@@ -1,0 +1,4 @@
+contrastive loss : 1.2921942248535493e-05
+max abs error    : 4.125759e-07 2.7567148e-07
+cases correct    : 10 / 10
+figures written to C:\Users\ROG\Desktop\python程序设计\final project\submit\figures
