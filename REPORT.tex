@@ -1,296 +1,412 @@
-\documentclass[11pt,a4paper]{article}
-\usepackage[margin=1.7cm,top=1.5cm,bottom=1.5cm]{geometry}
+% ============================================================
+%  深圳大学实验报告（SZU Experiment Report Template）
+%  基于 ChaoFan996/Experiment-Report-Template-SZU 改写
+%  项目：P4 NumPy 图文编码与检索
+%  编译方式：XeLaTeX（Overleaf 菜单里把 Compiler 设为 XeLaTeX）
+% ============================================================
+
+\documentclass[a4paper,12pt]{article}
+
+% ----------------------------
+% 中文与字体支持
+% ----------------------------
+\usepackage{fontspec}
+\usepackage{xeCJK}
+% Overleaf 自带 Noto Serif CJK SC；本地 Windows 只有 Noto Serif SC，
+% 这里做一次存在性判断，保证两边都能编译。
+\IfFontExistsTF{Noto Serif CJK SC}
+  {\setCJKmainfont{Noto Serif CJK SC}}
+  {\setCJKmainfont{Noto Serif SC}[BoldFeatures={FakeBold=2.2}]}
+
+% ----------------------------
+% 页面设置与常用宏包
+% ----------------------------
+\usepackage{geometry}
+\geometry{left=1in, right=1in, top=1in, bottom=1in}
+
+\usepackage{longtable}
 \usepackage{graphicx}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{calc}
+\usepackage{verbatim}
+\usepackage{float}
+
+% --- 本项目额外需要的宏包（图片、表格、代码、超链接） ---
 \usepackage{xcolor}
 \usepackage{booktabs}
-\usepackage{listings}
-\usepackage{hyperref}
-\usepackage{fancyhdr}
+\usepackage{array}
 \usepackage{amsmath}
+\usepackage{caption}
+\usepackage{listings}
+\usepackage[hidelinks]{hyperref}
 
-\definecolor{iblue}{HTML}{2563EB}
-\definecolor{iorange}{HTML}{EA580C}
-\definecolor{igreen}{HTML}{059669}
-\definecolor{ipurple}{HTML}{7C3AED}
-\definecolor{igrey}{HTML}{64748B}
-\definecolor{ibg}{HTML}{F1F5F9}
+\renewcommand{\figurename}{图}
+\renewcommand{\tablename}{表}
+\captionsetup{font=small, labelsep=quad, skip=4pt}
+\setlength{\parindent}{2em}
 
-\newcommand{\resultbox}[1]{%
-  \par\medskip\noindent
-  \fcolorbox{igreen!65}{igreen!6}{%
-    \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\strut #1\strut}}%
-  \par\medskip}
-
-\newcommand{\figureblock}[3]{%
-  \par\medskip\begin{center}%
-  \includegraphics[width=#2]{#1}\\[2pt]%
-  {\footnotesize #3}\par\end{center}\medskip}
-
-\lstset{language=Python,
-  basicstyle=\ttfamily\fontsize{7.8}{9.0}\selectfont,
-  keywordstyle=\color{iblue}\bfseries,
-  commentstyle=\color{igreen}\itshape,
-  stringstyle=\color{iorange},
-  frame=single, rulecolor=\color{black!18},
-  backgroundcolor=\color{ibg},
+% 代码块样式：等宽小字号、浅灰底、行号在左
+\definecolor{codebg}{RGB}{247,248,250}
+\definecolor{codekw}{RGB}{0,102,153}
+\definecolor{codecm}{RGB}{106,153,85}
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\color{codekw}\bfseries,
+  commentstyle=\color{codecm}\itshape,
+  backgroundcolor=\color{codebg},
+  frame=single, rulecolor=\color{gray!40},
+  numbers=left, numberstyle=\tiny\color{gray}, numbersep=5pt,
   breaklines=true, showstringspaces=false,
-  xleftmargin=0.3em, xrightmargin=0.3em,
-  aboveskip=0.3em, belowskip=0.3em}
+  columns=fullflexible, keepspaces=true,
+  aboveskip=6pt, belowskip=6pt,
+  xleftmargin=1.6em, framexleftmargin=1.2em
+}
 
-\setlength{\emergencystretch}{2em}   % let long \texttt names wrap cleanly
+% 结果高亮框：浅绿底 + 粗体提示，突出关键数值
+\newcommand{\resultbox}[1]{%
+  \begin{center}
+  \setlength{\fboxsep}{6pt}%
+  \colorbox{green!8}{%
+    \begin{minipage}{\dimexpr\linewidth-12pt\relax}\small #1\end{minipage}}%
+  \end{center}}
 
-\pagestyle{fancy}
+% ----------------------------
+% 页眉页脚设置
+% ----------------------------
 \fancyhf{}
-\fancyhead[L]{\small\color{igrey}NumPy OpenCLIP Multimodal Retrieval}
-\fancyhead[R]{\small\color{igrey}Chen Sihan}
-\fancyfoot[C]{\small\thepage}
-\renewcommand{\headrulewidth}{0.4pt}
+\fancyhead[C]{}
+\fancyhead[R]{}
+
+% ============================================================
+%                      文档开始
+% ============================================================
 
 \begin{document}
 
-% ---------------------------------------------------------------- COVER ---
+% ============================================================
+% 封面页
+% ============================================================
 \begin{titlepage}
-\thispagestyle{empty}
-\centering
-\vspace*{0.8cm}
-{\small\color{igrey} PYTHON PROGRAMMING \ $\cdot$ \ FINAL PROJECT (P4)}\\[0.5cm]
-{\Huge\bfseries NumPy OpenCLIP\\[0.18cm] Multimodal Retrieval}\\[0.4cm]
-{\Large A 151-million-parameter CLIP, rebuilt with plain NumPy}\\[0.8cm]
-\includegraphics[width=0.82\textwidth]{figures/pipeline.png}\\[0.8cm]
-\begin{minipage}{0.80\textwidth}
-\centering
-\renewcommand{\arraystretch}{1.3}
-\begin{tabular}{@{}ll@{}}
-Course & Python Programming, Shenzhen University\\
-Author & Chen Sihan\\
-Date & 8 December 2026\\
-Report & 4 pages of body text (this cover excluded)\\
-\end{tabular}\par\smallskip
-{\footnotesize\url{https://github.com/Chen-zzz123/numpy-clip-multimodal-retrieval}}
-\end{minipage}
-\vfill
-{\small\itshape All numbers in this report come from a fresh local run of the submitted code.}
+    \centering
+    \vspace*{1.6cm}
+    \Huge{\textbf{深 \ 圳 \ 大 \ 学 \ 实 \ 验 \ 报 告}}\\[1.3cm]
+
+    {\Large\textbf{课程名称}\quad\underline{\makebox[8.5cm][c]{Python 程序设计}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{项目名称}}
+\underline{\makebox[8.5cm][c]{P4 NumPy 图文编码与检索}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{学 \quad \quad 院}}
+\underline{\makebox[8.5cm][c]{人工智能学院}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{专 \quad \quad 业}}
+\underline{\makebox[8.5cm][c]{人工智能}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{指导教师}}
+\underline{\makebox[8.5cm][c]{张\quad 军}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{报 \quad 告 \quad 人}}
+\underline{\makebox[3.1cm][c]{陈思翰}}
+\hspace{0.35cm}
+\textbf{学号}
+\underline{\makebox[3.37cm][c]{2025681073}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{实验时间}}
+\underline{\makebox[8.5cm][c]{2026 年 11 月 -- 12 月}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{提交时间}}
+\underline{\makebox[8.5cm][c]{2026 年 12 月 8 日}}}\\[1.2cm]
+
+    \vfill
+    \Large{\textbf{教务处制}}
 \end{titlepage}
 
-% ---------------------------------------------------------------- PAGE 1 ---
-\section{Overview}
+\newpage
 
-This report documents the completed Project 4 exercise: a full forward pass of a
-fine-tuned \textbf{OpenCLIP ViT-B/32} (151,277,313 float32 parameters) built with
-\textbf{NumPy and the standard library only}. All 45 blank steps in the nine TODO
-groups are filled in; every provided step, parameter and reference file is
-unchanged. An image and a caption meet in one shared 512-D space, where a dot
-product ranks the matches and a symmetric cross-entropy scores a batch of pairs.
-No PyTorch, no GPU, no network at run time.
+% ============================================================
+% 正文部分
+% ============================================================
 
-\resultbox{%
-  \textbf{Highlight of code results}\\[2pt]%
-  \footnotesize
-  \begin{tabular}{@{}ll@{}}
-  Teacher FP32 agreement & \textbf{max abs.\ err.\ 4.13e-07} (image), \textbf{2.76e-07} (text)\\
-  BPE tokens & \textbf{byte-identical} to reference\\
-  Symmetric CLIP loss & \textbf{1.2922e-05}, finite and non-negative\\
-  Curated retrieval & \textbf{10 / 10} correct top-1\\
-  Mean cosine, matched vs.\ wrong & \textbf{0.782} vs.\ \textbf{0.548}\\
-  \end{tabular}}
+\section*{一、实验目的（Objectives）}
 
-\section{Task and scope}
+本实验要求在不使用 PyTorch 等深度学习框架的前提下，仅以 NumPy 与 Python 标准库复现
+OpenCLIP ViT-B/32 的完整前向过程，并用教师提供的 FP32 参考特征逐元素校验实现的正确性。
+具体目标为：
 
-\begin{table}[h!]
-\centering\footnotesize
-\begin{tabular}{@{}clc@{}}
-\toprule
-Group & Content & Steps\\
-\midrule
-TODO-01 & \texttt{ImageEncoder.patchify}: patch grid, axis order & 3\\
-TODO-02 & \texttt{split\_heads}: split width into H heads & 2\\
-TODO-03 & \texttt{MultiHeadAttention}: Q/K/V, scores, softmax, output & 11\\
-TODO-04 & \texttt{TransformerBlock}: norm, MLP, two residuals & 8\\
-TODO-05 & \texttt{ImageEncoder.embed}: patch projection, CLS, positions & 3\\
-TODO-06 & \texttt{ImageEncoder}: 12 layers, CLS pooling, unit vector & 7\\
-TODO-07 & \texttt{TextEncoder}: causal tower, EOT pooling & 4\\
-TODO-08 & \texttt{CLIP.similarity}: cosine score matrix & 1\\
-TODO-09 & \texttt{CLIP.contrastive\_loss}: symmetric objective & 6\\
-\midrule
- & \textbf{Total} & \textbf{45}\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\noindent Only \texttt{image\_encoder.py}, \texttt{text\_encoder.py} and
-\texttt{clip.py} were edited; preprocessing, \texttt{helpers.py}, \texttt{test.py},
-the weights, demo images and teacher reference are byte-identical to the issued
-package. Each filled step is commented with the tensor shape entering and leaving
-it, so the code is also a dimension-flow annotation.
-
-\section{Implementation}
-
-\subsection{Image tower (TODO-01 to TODO-06)}
-$224 = 7\times32$: reshape to $[B,3,7,32,7,32]$, transpose with $(0,2,4,1,3,5)$
-and flatten to $[B,49,3072]$ in the order of the flattened conv1 kernel. A
-bias-free linear map gives 768 features; a learned CLS token and 50 positions are
-added. After \texttt{ln\_pre}, twelve pre-LN blocks (12 heads, 4$\times$ MLP,
-exact GELU) see all tokens. CLS is normalised, projected by \texttt{visual.proj}
-and unit-scaled to $[B,512]$.
-
-\subsection{Text tower (TODO-07)}
-Byte-level BPE gives $[B,77]$ ids; adding word and position embeddings yields
-$[B,77,512]$. The \emph{same} block class runs with 8 heads and
-\texttt{causal=True}, so EOT summarises the sentence without a padding mask.
-EOT = 49407 is the largest id, hence \texttt{argmax} returns the first EOT; that
-vector is normalised, projected and unit-scaled to $[B,512]$.
-
-\subsection{Similarity and objective (TODO-08, TODO-09)}
-Both sides are unit vectors, so $I T^{\top}$ \emph{is} the cosine matrix $[N,M]$
-used by \texttt{rank()}. The loss scales it by $\exp(\text{logit\_scale}) = 100$
-and averages two cross-entropies (over logits and over \texttt{logits.T}), each
-with a log-sum-exp stabilised softmax.
-
-\clearpage
-% ---------------------------------------------------------------- PAGE 2 ---
-\section{Architecture and dimension flow}
-
-\figureblock{figures/pipeline.png}{0.86\textwidth}{%
-  \textbf{Figure 1.} Blue = image path, orange = text path, purple = shared
-  512-D space, green = the two consumers of the score matrix. Every box is a
-  NumPy operation on a float32 array.}
-
-\begin{table}[h!]
-\centering\footnotesize
-\begin{tabular}{@{}lcl@{}}
-\toprule
-Stage & Image tower & Text tower\\
-\midrule
-Raw input & $[B,3,224,224]$ & free text\\
-Tokenised & $[B,49,3072]$ patches & $[B,77]$ BPE ids\\
-Embedded & $[B,50,768]$ (CLS + 49) & $[B,77,512]$\\
-Transformer & 12 blocks, 12 heads, width 768 & 12 blocks, 8 heads, width 512\\
-Pooling & CLS at position 0 & first EOT (largest id)\\
-Post-LN + projection & $[B,768]\to[B,512]$ & $[B,512]\to[B,512]$\\
-Output & \multicolumn{2}{c}{unit vectors $[B,512]$, shared space}\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\noindent\textbf{Three decisions that decide numerical agreement.}
-(1)~\emph{Weight orientation:} OpenCLIP linear weights are $[out,in]$, so
-projections use $W^{\top}$; exported \texttt{visual.proj} and
-\texttt{text\_projection} are already $[in,out]$ and must \textbf{not} be
-transposed. (2)~\emph{Precision:} the scale $1/\sqrt{64}$ is an
-\texttt{np.float32} scalar, otherwise NumPy 2.x promotes attention to float64.
-(3)~\emph{Stability:} softmax subtracts the row maximum before \texttt{exp}, and
-the loss uses \texttt{math.log} on the summed exponentials.
-
-\noindent The attention core, exactly as submitted:
-
-\begin{lstlisting}
-qkv = x @ self.qkv_weight.T + self.qkv_bias          # [B,L,3D]
-q, k, v = np.split(qkv, 3, axis=-1)                  # 3 x [B,L,D]
-q = self.split_heads(q); k = self.split_heads(k); v = self.split_heads(v)
-kt = k.transpose(0, 1, 3, 2)                        # [B,H,64,L]
-scores = (q @ kt) / np.float32(math.sqrt(self.head_dim))
-# ... causal mask supplied by the starter code ...
-shifted = scores - scores.max(axis=-1, keepdims=True)
-exponentials = np.exp(shifted)
-probabilities = exponentials / exponentials.sum(axis=-1, keepdims=True)
-context = probabilities @ v                         # [B,H,L,64]
-context = context.transpose(0, 2, 1, 3).reshape(x.shape[0], x.shape[1], self.width)
-return context @ self.out_weight.T + self.out_bias  # [B,L,D]
-\end{lstlisting}
-
-\clearpage
-% ---------------------------------------------------------------- PAGE 3 ---
-\section{Results}
-
-All evidence below comes from one run of the submitted code;
-\texttt{results/check\_log.txt} is the verbatim transcript and
-\texttt{results/metrics.json} holds the same numbers as data.
-
-\resultbox{%
-  \textbf{\texttt{python -B test.py --check}} \hfill exit code 0\\[2pt]%
-  \texttt{\small PASS: image/text embeddings agree with teacher FP32 reference}\\
-  \texttt{\small PASS: symmetric CLIP loss = 1.2921942248535493e-05}\\
-  \texttt{\small T2I-01 ... I2T-05 : 10 x PASS}\\
-  \texttt{\small Passed 10/10 curated examples; 10 candidates; this is not dataset accuracy.}}
-
-\begin{table}[h!]
-\centering\footnotesize
-\begin{tabular}{@{}lcc@{}}
-\toprule
-Quantity & Measured & Expected\\
-\midrule
-BPE tokens vs.\ reference & identical & \texttt{assert\_array\_equal}\\
-Image embedding max abs.\ error & $4.13\times10^{-7}$ & $< 5\times10^{-5} + 5\times10^{-4}|ref|$\\
-Text embedding max abs.\ error & $2.76\times10^{-7}$ & same tolerance\\
-Mean abs.\ error, image / text & $5.97\times10^{-8}$ / $4.44\times10^{-8}$ & ---\\
-Symmetric contrastive loss & $1.2921942248535493\times10^{-5}$ & finite, $\ge 0$\\
-$\exp(\text{logit\_scale})$ & $100.0$ & learned temperature\\
-Correct top-1 / 10 cases & \textbf{10 / 10} & 10 / 10\\
-Mean cosine, diagonal / off-diagonal & 0.782 / 0.548 & diagonal higher\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-The $10^{-7}$ error is pure float32 rounding: the reference was produced by an
-independent implementation, so this is a real cross-check, not cached answers.
-The loss is small because the ten pairs are confident successes of the fine-tuned
-news model; it is not a training loss.
-
-\figureblock{figures/similarity_heatmap.png}{0.50\textwidth}{%
-  \textbf{Figure 2.} Measured $10\times10$ cosine matrix $I T^{\top}$. The dark
-  diagonal (0.74--0.81) is the matched pair of every row; the brightest wrong
-  entry is 0.68. One dot product therefore ranks the gallery correctly.}
-
-\clearpage
-% ---------------------------------------------------------------- PAGE 4 ---
-\section{Retrieval quality of the ten curated cases}
-
-\figureblock{figures/retrieval_margins.png}{0.88\textwidth}{%
-  \textbf{Figure 3.} Blue = correct rank-1 score, orange = best wrong candidate,
-  green $\Delta$ = margin. All ten margins are positive (0.096 to 0.238); no
-  tie-breaking luck is involved. Full per-case numbers are in
-  \texttt{results/metrics.json}.}
-
-\section{Reproduction}
-
-\begin{lstlisting}
-python -m pip install -r requirements.txt
-python -B test.py --check                 # graded numerical check
-python -B test.py --text "a panda"        # text -> best image path
-python -B tools/make_report_assets.py    # redraw all figures and metrics
-\end{lstlisting}
-
-\noindent The 613\,MB \texttt{openclip.npz} is git-ignored (GitHub's 100\,MB
-single-file limit); \texttt{README.md} step 3 copies the course file in one
-command. Everything else, including demo images and the teacher reference, is in
-the repository.
-
-\section{Debugging notes}
-
-\begin{enumerate}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
-\item \emph{Axis order:} the first patchify used seven indices on a six-axis
-  array. The fix $(0,2,4,1,3,5)$ also aligns a flattened patch with the
-  flattened conv1 kernel; a wrong order keeps the right shape but silently
-  wrong numbers.
-\item \emph{Stage-by-stage check:} one image and one caption were compared with
-  the reference \emph{before} the full run (errors $2.98\times10^{-7}$,
-  $1.53\times10^{-7}$), isolating the towers from similarity and loss.
-\item \emph{Provided code stays provided:} \texttt{LayerNorm}, \texttt{GELU},
-  \texttt{rank()} and both preprocessors were never touched.
+\begin{enumerate}
+  \item 理解图文对比学习的机制：图像与文本如何经两座相互独立的 Transformer 塔映射到
+        同一个 512 维语义空间，并以余弦相似度在该空间内完成文搜图与图搜文；
+  \item 补全课程代码中 9 组共 45 处实现空位，覆盖 patch 切分、多头自注意力、
+        Transformer 块、双塔出口、相似度与对称对比损失；
+  \item 通过 \texttt{test.py --check} 的验收断言（BPE 逐字节一致、特征最大绝对误差
+        $<5\times10^{-4}$、损失有限且非负、10 个检索案例全部命中）证明实现与参考数值等价，
+        而非“大致相似”；
+  \item 交付可复现工程：带注释的源码、README（五步复现命令）与 GitHub 仓库。
 \end{enumerate}
 
-\section{Conclusion}
+\section*{二、实验概述（Overview）}
 
-All nine exercise groups are complete and the implementation matches the
-independent teacher FP32 reference to float32 rounding. The body is four pages,
-the code is annotated step by step, and the README reproduces every result above.
+系统结构如图~\ref{fig:pipeline}。左塔将 $224\times224$ 的 RGB 图像切成 $7\times7=49$ 个
+$32\times32$ 的块，每块拉平为 3072 维后线性投影至 768 维，与 CLS token 及位置编码拼接成
+$[B,50,768]$，送入 12 层 Transformer；右塔将标题经 byte-level BPE 编码为 77 个 token，
+查表得 $[B,77,512]$ 词向量并叠加位置编码，送入 12 层因果 Transformer。两塔各输出一个
+512 维向量，L2 归一化后点积即为余弦相似度，故 $[N,512]\times[512,M]$ 一次矩阵乘法
+即得全部 $N\times M$ 个图文匹配分数，排序后即为检索结果。
 
-\noindent\textbf{Code and README: }
-\url{https://github.com/Chen-zzz123/numpy-clip-multimodal-retrieval}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{figures/pipeline.png}
+    \caption{双塔结构与数据流：左侧图像塔（ViT-B/32，宽 768，12 层），右侧文本塔
+    （宽 512，12 层，因果注意力），两塔在共享的 512 维空间中汇合。}
+    \label{fig:pipeline}
+\end{figure}
 
-\smallskip
-\noindent{\color{igrey}\small Scope note: the ten cases are curated success
-examples shipped with the package; 10/10 validates the implementation, not
-accuracy on the full 20,000-record dataset.}
+\begin{enumerate}
+    \item[要点 1] \textbf{切块即卷积。}当卷积核为 $32\times32$、步长为 32 且不重叠时，
+        卷积退化为“逐块全连接”，因此 \texttt{reshape}+\texttt{transpose}+\texttt{matmul}
+        四行即可替代一个 \texttt{Conv2d}；
+    \item[要点 2] \textbf{两塔同构。}文本塔直接复用图像塔的 \texttt{TransformerBlock}，
+        差别仅在头数（12 / 8）与是否因果（False / True），因此所有实现必须按权重形状自适应
+        （\texttt{head\_dim = width // heads}），写死 768 会让 512 宽的文本塔直接崩溃；
+    \item[要点 3] \textbf{纯前向。}全过程 float32，1.51 亿参数由 \texttt{openclip.npz}
+        无损导出，无训练、无反向传播、无 GPU、无网络请求。
+\end{enumerate}
+
+表~\ref{tab:shape} 是理解全项目的“形状护照”，任一步卡住都应回到此表核对。
+
+\begin{table}[H]
+\centering\small
+\caption{张量尺寸流转（$B$ 为批大小，$L$ 为序列长度）}
+\label{tab:shape}
+\begin{tabular}{llll}
+\toprule
+步骤 & 图像塔 & 文本塔 & 关键操作 \\
+\midrule
+输入 & $[B,3,224,224]$ & \texttt{list[str]} & 缩放 + 中心裁剪 / BPE 分词 \\
+切分 & $[B,3,7,32,7,32]\to[B,7,7,3,32,32]$ & $[B,77]$ & 轴重排（唯一静默失败点）\\
+嵌入 & $[B,49,3072]\to[B,49,768]$ & $[B,77,512]$ & 线性投影 / 查表 + 位置 \\
+编码 & $[B,50,768]$（含 CLS） & $[B,77,512]$ & 12 层，因果掩码仅文本 \\
+出口 & $[B,512]$ & $[B,512]$ & 取 CLS / 取 EOT $\to$ 投影 $\to$ L2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{三、实现细节（Implementations）}
+
+\subsection*{3.1 图像塔：patchify 与 pre-LN 块}
+
+\textbf{patchify} 是最容易写错的一步：\texttt{reshape} 后必须用
+\texttt{transpose(0,2,4,1,3,5)} 把“块的行、块的列”提到 patch 维之前再压平为
+$[B,49,3072]$，否则形状完全正确而数值全错。\textbf{pre-LN 块}为
+$x\leftarrow x+\mathrm{Attn}(\mathrm{LN}(x))$、$x\leftarrow x+\mathrm{MLP}(\mathrm{LN}(x))$，
+MLP 先扩张 4 倍至 3072 维、经 $\mathrm{erf}$ 版精确 GELU 再压回；注意力把 12 个头并入
+批维、用一次批量矩阵乘算完（代码 1）。出口取第 0 个 token（CLS），经
+\texttt{ln\_post} 与 \texttt{visual.proj} 投影到 512 维后做 L2 归一化。
+
+\begin{center}
+\begin{minipage}{0.97\linewidth}
+\begin{lstlisting}
+kt = k.transpose(0, 1, 3, 2)                           # [B,H,64,L]
+scores = (q @ kt) / np.float32(math.sqrt(head_dim))    # 1/sqrt(64) 防止 softmax 饱和
+shifted = scores - scores.max(-1, keepdims=True)       # log-sum-exp 稳定化
+probs = np.exp(shifted) / np.exp(shifted).sum(-1, keepdims=True)
+context = (probs @ v).transpose(0, 2, 1, 3).reshape(B, L, D)   # 合并 12 个头
+
+logits = self.similarity(images, texts) * np.exp(self.weights['logit_scale'])
+for direction in (logits, logits.T):                   # 图->文、文->图 各算一次
+    shifted = direction - direction.max(1, keepdims=True)
+    rows = [math.log(t) - float(shifted[i, i])
+            for i, t in enumerate(np.exp(shifted).sum(axis=1))]
+    losses.append(sum(rows) / len(rows))
+return (losses[0] + losses[1]) / 2.0
+\end{lstlisting}
+\vspace{-4pt}
+{\centering\small 代码 1\quad 多头注意力打分（image\_encoder.py）与对称对比损失（clip.py）\par}
+\end{minipage}
+\end{center}
+
+\subsection*{3.2 文本塔：因果掩码与 EOT 定位}
+
+文本塔只多一个开关：打分后把每个查询位置之后的键置为 $-10^{9}$，使位置 $i$ 只能看到
+$0\ldots i$；掩码必须在取行最大值之前施加，否则 softmax 会重新引入未来信息。句向量取
+EOT 的隐藏状态——EOT 的 id 49407 是词表中最大值、其后全部填充 PAD，故 \texttt{argmax}
+返回的第一个最大值即首个 EOT，无需固定下标 76；该向量再经 \texttt{text\_projection}
+投影并归一化。
+
+\subsection*{3.3 相似度与对称对比损失}
+
+两侧均已单位化，点积即余弦相似度；乘温度 $\exp(\texttt{logit\_scale})=100$ 得 logits，
+再对行、列各做一次交叉熵取平均（代码 1 下半段）。排序复用给定的稳定排序，
+\texttt{order[:5]} 即 Top-5。45 处填空均保留原有步骤编号，并补注了每一步的维度变化原因。
+
+
+\section*{四、实验结果（Results）}
+
+\subsection*{4.1 与教师参考数值对拍}
+
+在最终交付目录中执行 \texttt{python -B test.py --check}，五项验收全部通过，结果见表~\ref{tab:check}。
+
+\begin{table}[H]
+\centering\small
+\caption{五项验收断言与实测值（全部通过；容差 $5\times10^{-4}$）}
+\label{tab:check}
+\begin{tabular}{ll}
+\toprule
+断言 & 实测值 \\
+\midrule
+BPE token 与教师参考逐字节一致 & 77/77 相同 \\
+图像特征最大绝对误差 & $4.13\times10^{-7}$ \\
+文本特征最大绝对误差 & $2.76\times10^{-7}$ \\
+对称 CLIP 损失（有限、非负） & $1.292\times10^{-5}$ \\
+精选检索案例命中 & 10/10 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\resultbox{\textbf{关键结果：}特征误差比容差小三个数量级（$10^{-7}$ 对 $10^{-4}$），
+说明纯 NumPy 实现与参考实现是\emph{数值等价}，而不是近似；10 个案例中
+文搜图平均领先第二名 0.162、图搜文平均领先 0.179，最小间隔也有 0.096，
+排序结论稳定，不存在“险胜”。}
+
+\subsection*{4.2 相似度结构与检索间隔}
+
+图~\ref{fig:heatmap} 为 10 张图与 10 条标题的完整相似度矩阵：对角线均值 0.782，
+非对角均值 0.548，两者相差 0.234，说明模型确实把配对样本拉近、把非配对样本推远。
+图~\ref{fig:margin} 给出每个案例的 Top-1 得分、次优得分与间隔，10 个案例中有 7 个间隔大于 0.15。
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}[b]{0.485\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/similarity_heatmap.png}
+    \caption{10$\times$10 相似度矩阵（对角线为正确配对）}
+    \label{fig:heatmap}
+  \end{minipage}\hfill
+  \begin{minipage}[b]{0.485\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/retrieval_margins.png}
+    \caption{各案例 Top-1 与次优得分及间隔}
+    \label{fig:margin}
+  \end{minipage}
+\end{figure}
+
+\subsection*{4.3 端到端案例与代码交付}
+
+表~\ref{tab:case} 摘录 3 个案例的检索结果（完整 10 条见 \texttt{results/metrics.json}）。
+源码、README、全部图表与校验日志已提交至公开仓库
+\href{https://github.com/Chen-zzz123/numpy-clip-multimodal-retrieval}{github.com/Chen-zzz123/numpy-clip-multimodal-retrieval}，
+按 README 五步即可复现本节全部数字。
+
+\begin{table}[H]
+\centering\small
+\caption{代表性检索案例（候选库 10 张图 / 10 条标题）}
+\label{tab:case}
+\begin{tabular}{clcc}
+\toprule
+编号 & 查询（Top-1 命中标题） & Top-1 & 间隔 \\
+\midrule
+T2I-02 & Celebrating America, Scoop by Frosty Scoop & 0.794 & 0.187 \\
+T2I-05 & Using the Airbnb Model to Protect the Environment & 0.780 & 0.203 \\
+I2T-01 & The Athletic Lays Off 8 Percent of Staff & 0.794 & 0.238 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{4.4 复现步骤}
+
+全部结果由以下四步产生（Windows 命令行；Linux/macOS 把 \texttt{copy} 换成 \texttt{cp}）。
+第 3 步的 \texttt{openclip.npz}（613 MB）超过 GitHub 单文件上限，故未入仓库，需从课程包复制：
+
+\begin{lstlisting}[numbers=none,basicstyle=\ttfamily\footnotesize,frame=single,aboveskip=2pt,belowskip=2pt]
+git clone https://github.com/Chen-zzz123/numpy-clip-multimodal-retrieval
+cd numpy-clip-multimodal-retrieval
+copy "..\project4-multimodal-student\openclip.npz" .
+python -B test.py --check        # expect 5/5 checks passed
+\end{lstlisting}
+
+\section*{五、讨论（Discussion）}
+
+\paragraph{1. 误差来源。}纯 NumPy 的 fp32 累加顺序与 PyTorch/BLAS 内核不同，逐元素误差稳定在
+$10^{-7}$ 量级且不随层数累积放大（12 层后仍为 $4\times10^{-7}$），说明误差来自浮点结合律
+而非逻辑偏差；这是“与参考等价”这一结论的主要依据。
+
+\paragraph{2. loss $\approx 0$ 不等于模型强。}温度 100 把 0.234 的对角优势放大为约 23 个
+logit，softmax 接近 one-hot，故损失极小。实验中发现：把 \texttt{logit\_scale} 设为 0
+（温度 1）时，同一批数据的损失回升到 2.095，接近随机配对的理论值 $\ln 10=2.303$。可见
+$1.29\times10^{-5}$ 只证明实现正确、数值稳定，不能作为性能指标。
+
+\paragraph{3. 10/10 不是准确率。}候选库仅 10 张图，且 10 个案例取自课程包中精选的成功样本；
+真实评估需在 Flickr30k、COCO 等标准集上报告 Recall@1/5/10。报告中已明确标注这一局限，
+不作夸大。
+
+\paragraph{4. 性能与优化空间。}CPU（4 线程）上单图前向约 0.29 s、单句约 0.23 s（模型加载 1.25 s），瓶颈在于 49 个 token 的
+12 层自注意力与逐标量 Python 循环实现的 GELU。可改进之处：把 GELU 换成向量化
+\texttt{np.erf} 近似、对小批量做矩阵乘融合、将权重转为 float16 或 int8。
+
+\paragraph{5. 方法层面的收获。}本项目有两类“形状正确、数值错误、不报异常”的陷阱：
+patchify 的轴顺序，以及方阵投影（\texttt{text\_projection} 为 $512\times512$）是否转置——
+两者只能靠逐层对拍发现。这也解释了为何验收要按预处理、编码器、
+数值稳定性与检索四个层次逐级进行。
+
+\newpage
+
+% ============================================================
+% 批阅与成绩评定页
+% ============================================================
+
+\begin{tikzpicture}[remember picture, overlay]
+  \draw[thick]
+    ($(current page.north west)+(2cm,-3cm)$)
+    rectangle
+    ($(current page.south east)+(-2cm,3.5cm)$);
+\end{tikzpicture}
+
+\vspace{1cm}
+
+\noindent \textbf{指导教师批阅意见：}
+\vspace{6cm}
+\hfill
+
+\vspace{1cm}
+
+\noindent \textbf{成绩评定：}
+\vspace{2cm}
+\hfill
+
+\vspace{1cm}
+
+\noindent
+\hfill
+\textbf{指导教师签字：}\quad\quad\quad\quad\quad\\[0.5cm]
+
+\hfill
+\textbf{年}\quad\quad
+\textbf{月}\quad\quad
+\textbf{日}\quad
+
+\vspace{1cm}
+
+\noindent \textbf{备注：}
+
+\begin{tikzpicture}[remember picture, overlay]
+  \node[
+    anchor=north west,
+    inner sep=0pt,
+    text width=\dimexpr\paperwidth-4cm\relax
+  ] at ($(current page.south west)+(2cm,3.1cm)$) {
+    \begin{minipage}{\dimexpr\paperwidth-4cm\relax}
+      \small
+      \noindent
+      \textbf{注：}\;1、报告内的项目或内容设置，可根据实际情况加以调整和补充。\\[0.2cm]
+      \phantom{\textbf{注：}\;}2、教师批改学生实验报告时间应在学生提交实验报告时间后 10 日内。
+    \end{minipage}
+  };
+\end{tikzpicture}
+
+% ============================================================
+%                      文档结束
+% ============================================================
 
 \end{document}

@@ -6,7 +6,8 @@ All 45 blank steps (TODO-01 … TODO-09) in the course student package are fille
 No PyTorch, no GPU, no network access at run time.
 
 **Repository:** <https://github.com/Chen-zzz123/numpy-clip-multimodal-retrieval>
-**Report:** [`REPORT.pdf`](REPORT.pdf) (source: [`REPORT.tex`](REPORT.tex), also usable on Overleaf)
+**Report:** [`REPORT.pdf`](REPORT.pdf) — source: [`REPORT.tex`](REPORT.tex), built on the SZU
+experiment-report template ([ChaoFan996/Experiment-Report-Template-SZU](https://github.com/ChaoFan996/Experiment-Report-Template-SZU)) with **XeLaTeX**; upload `REPORT.tex` + `figures/` to Overleaf and set the compiler to XeLaTeX.
 **Author:** Chen Sihan (陈思翰), Python Programming, Shenzhen University, 8 December 2026
 
 ---
@@ -36,13 +37,13 @@ Full transcript: [`results/check_log.txt`](results/check_log.txt). Machine-reada
 
 | Course requirement | Where it is satisfied |
 | --- | --- |
-| Report **less than 5 pages**, excluding covers | `REPORT.pdf` = 1 cover + **4** body pages (A4) |
-| A **beautiful illustration** | `figures/pipeline.png`, used on the cover and as Figure 1; plus two measured-result figures |
-| **Highlight your code results** | Green result boxes on body pages 1 and 3, the metrics table, and Figure 3 |
+| Report **less than 5 pages**, excluding covers | `REPORT.pdf` = cover 1 + **body 4** + grading page 1 (A4) |
+| A **beautiful illustration** | `figures/pipeline.png` as Figure 1 (full-width data-flow diagram); plus two measured-result figures (10×10 cosine heat map, per-case margins) |
+| **Highlight your code results** | Green highlighted result box in 4.1, the five-row verification table, a code listing, and Figure 3 |
 | A **Readme file** to reproduce the results | this `README.md`, section 3 (five commands) |
 | **Sufficient annotations and comments** | every one of the 45 filled steps carries a shape/dimension comment; `REPORT.tex` section 2 explains each decision |
-| **GitHub link in the report** | cover and conclusion of `REPORT.pdf`; source `REPORT.tex` also builds on Overleaf |
-| Suggestion: Write with Overleaf | `REPORT.tex` is the LaTeX source; `figures/` are self-contained PNGs |
+| **GitHub link in the report** | section 4.3 of `REPORT.pdf` (and section 4.4 gives the four reproduction commands) |
+| Suggestion: Write with Overleaf | `REPORT.tex` compiles on Overleaf with **XeLaTeX** (`fontspec` + `xeCJK`, Noto Serif CJK SC); `figures/` are self-contained PNGs |
 
 ---
 
@@ -138,7 +139,8 @@ Two details that decide whether the FP32 reference is matched:
 ## 5. Files in this submission
 
 ```
-REPORT.pdf / REPORT.tex        experiment report (< 5 pages excluding the cover)
+REPORT.pdf / REPORT.tex        experiment report, SZU template (body 4 pages; XeLaTeX)
+legacy/REPORT_EN.*             earlier English-styled edition, kept for comparison
 README.md                      this file (reproduction guide)
 STUDENT_HANDOUT_README.md      original course handout, kept for reference
 figures/pipeline.png           architecture illustration
